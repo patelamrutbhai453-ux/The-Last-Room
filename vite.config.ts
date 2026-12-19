@@ -116,6 +116,9 @@ function standaloneSingleFilePlugin(): Plugin {
       fs.copyFileSync(distHtml, path.join(standaloneDir, 'index.html'));
       fs.mkdirSync(publicDir, { recursive: true });
       fs.copyFileSync(distHtml, path.join(publicDir, 'the-last-room-standalone.html'));
+      const androidAssetsDir = path.resolve(__dirname, 'app', 'src', 'main', 'assets');
+      fs.mkdirSync(androidAssetsDir, { recursive: true });
+      fs.copyFileSync(distHtml, path.join(androidAssetsDir, 'index.html'));
     },
   };
 }
