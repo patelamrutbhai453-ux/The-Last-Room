@@ -104,6 +104,37 @@ jobs:
 
           echo "Created temporary debug keystore for CI build."
 
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build game bundle into Android assets
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [ -f "package-lock.json" ]; then
+            npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+
+          npm run build
+
+          if [ ! -f "app/src/main/assets/index.html" ] && [ -f "dist/index.html" ]; then
+            mkdir -p app/src/main/assets
+            cp -- dist/index.html app/src/main/assets/index.html
+          fi
+
+          if [ ! -f "app/src/main/assets/index.html" ] || [ ! -s "app/src/main/assets/index.html" ]; then
+            echo "::error::Game bundle missing or empty at app/src/main/assets/index.html."
+            exit 1
+          fi
+
+          echo "Verified Android web game asset:"
+          ls -lh app/src/main/assets/index.html
+
       - name: Build debug APK
         shell: bash
         run: |
@@ -145,7 +176,12 @@ jobs:
               ;;
           esac
 
-          echo "Verified debug APK: $EXPECTED_APK"
+          if ! unzip -l "$EXPECTED_APK" | grep -q "assets/index.html"; then
+            echo "::error::Built APK does NOT contain assets/index.html!"
+            exit 1
+          fi
+
+          echo "Verified debug APK (includes assets/index.html): $EXPECTED_APK"
 
       - name: Upload debug APK artifact
         id: upload_apk
