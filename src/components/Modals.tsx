@@ -9,6 +9,7 @@ import {
   FlaskConical,
   Gem,
   KeyRound,
+  Lock,
   Play,
   Radio,
   RotateCcw,
@@ -16,7 +17,15 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { DIFFICULTY_TIERS, ENDINGS, LEVEL_ORDER, LEVELS, TIER_ORDER } from '../data/levels';
+import {
+  countLevel20PrereqsSolved,
+  DIFFICULTY_TIERS,
+  ENDINGS,
+  isLevel20Unlocked,
+  LEVEL_ORDER,
+  LEVELS,
+  TIER_ORDER,
+} from '../data/levels';
 import type {
   ClueEntry,
   DifficultyTier,
@@ -529,6 +538,8 @@ export const ReferenceGalleryModal: React.FC<{
               const tierCfg = DIFFICULTY_TIERS[lvl.tier];
               const isCurrent = id === currentLevelId;
               const isSolved = solvedLevels.includes(id);
+              const isLocked = id === 20 && !isLevel20Unlocked(solvedLevels);
+              const prereqSolved = isLocked ? countLevel20PrereqsSolved(solvedLevels) : 19;
 
               return (
                 <div
@@ -538,31 +549,45 @@ export const ReferenceGalleryModal: React.FC<{
                   {/* Centered Brass Medallion Node */}
                   <div
                     className={`mb-3 flex h-10 w-10 items-center justify-center rounded-full border-2 font-display text-xs font-bold shadow-lg ${
-                      isSolved
-                        ? 'border-emerald-400 bg-[#0d221c] text-emerald-300 shadow-[0_0_16px_rgba(52,211,153,0.35)]'
-                        : isCurrent
-                          ? 'border-[#f3cf85] bg-[#2a1f0e] text-[#f7dca0] shadow-[0_0_18px_rgba(212,162,89,0.45)]'
-                          : `${tierCfg.borderClass} bg-[#121a29] ${tierCfg.textClass}`
+                      isLocked
+                        ? 'border-slate-500/70 bg-[#121621] text-slate-400'
+                        : isSolved
+                          ? 'border-emerald-400 bg-[#0d221c] text-emerald-300 shadow-[0_0_16px_rgba(52,211,153,0.35)]'
+                          : isCurrent
+                            ? 'border-[#f3cf85] bg-[#2a1f0e] text-[#f7dca0] shadow-[0_0_18px_rgba(212,162,89,0.45)]'
+                            : `${tierCfg.borderClass} bg-[#121a29] ${tierCfg.textClass}`
                     }`}
                   >
-                    {isSolved ? <CheckCircle2 className="h-5 w-5" /> : lvl.roman}
+                    {isLocked ? (
+                      <Lock className="h-4 w-4" />
+                    ) : isSolved ? (
+                      <CheckCircle2 className="h-5 w-5" />
+                    ) : (
+                      lvl.roman
+                    )}
                   </div>
 
                   {/* Centered Rich Cinematic Level Card */}
                   <div
                     className={`group relative w-full overflow-hidden rounded-2xl border bg-gradient-to-b from-[#141d2e] via-[#101725] to-[#0b101a] text-center shadow-[0_14px_34px_rgba(0,0,0,0.55)] transition-all ${
-                      isCurrent
-                        ? 'border-[#e7be72] ring-1 ring-[#d4a259]/45'
-                        : isSolved
-                          ? 'border-emerald-400/45 hover:border-emerald-400/75'
-                          : 'border-[#d4a259]/30 hover:border-[#e7be72]/75'
+                      isLocked
+                        ? 'border-slate-600/45 opacity-90'
+                        : isCurrent
+                          ? 'border-[#e7be72] ring-1 ring-[#d4a259]/45'
+                          : isSolved
+                            ? 'border-emerald-400/45 hover:border-emerald-400/75'
+                            : 'border-[#d4a259]/30 hover:border-[#e7be72]/75'
                     }`}
                   >
                     {/* Full-bleed Artwork Stage */}
                     <div className="relative h-44 w-full shrink-0 overflow-hidden bg-[#080c14] sm:h-52">
                       <LevelArtwork
                         level={lvl}
-                        className="transition-transform duration-500 group-hover:scale-105"
+                        className={
+                          isLocked
+                            ? 'opacity-35 grayscale'
+                            : 'transition-transform duration-500 group-hover:scale-105'
+                        }
                       />
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#101725] via-[#0b101a]/30 to-[#060910]/45" />
 
@@ -578,11 +603,25 @@ export const ReferenceGalleryModal: React.FC<{
                       {/* Top Center Tier & Level Label */}
                       <div className="absolute inset-x-0 top-3 flex justify-center">
                         <span
-                          className={`rounded border px-3 py-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] ${tierCfg.badgeBgClass} ${tierCfg.borderClass} ${tierCfg.textClass}`}
+                          className={`rounded border px-3 py-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] ${
+                            isLocked
+                              ? 'border-slate-500/60 bg-[#090d14]/90 text-slate-300'
+                              : `${tierCfg.badgeBgClass} ${tierCfg.borderClass} ${tierCfg.textClass}`
+                          }`}
                         >
-                          {tierCfg.label} · Level {lvl.id}
+                          {isLocked
+                            ? `Locked · ${prereqSolved}/19 Cleared`
+                            : `${tierCfg.label} · Level ${lvl.id}`}
                         </span>
                       </div>
+
+                      {isLocked && (
+                        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                          <div className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-400/60 bg-[#090d14]/85 text-slate-200 shadow-lg">
+                            <Lock className="h-5 w-5" />
+                          </div>
+                        </div>
+                      )}
 
                       {/* Bottom Centered Title Overlay */}
                       <div className="absolute inset-x-4 bottom-2.5 text-center">
@@ -590,7 +629,7 @@ export const ReferenceGalleryModal: React.FC<{
                           {lvl.title}
                         </h3>
                         <div className="mt-0.5 text-[11px] font-medium text-[#e7be72]">
-                          {lvl.taskSummary}
+                          {isLocked ? 'Clear Levels 1–19 to unlock the finale' : lvl.taskSummary}
                         </div>
                       </div>
                     </div>
@@ -598,7 +637,12 @@ export const ReferenceGalleryModal: React.FC<{
                     {/* Card Body */}
                     <div className="flex flex-col items-center px-5 pb-5 pt-3">
                       <div className="mb-2.5 flex items-center justify-center gap-2 text-[11px] font-semibold">
-                        {isSolved ? (
+                        {isLocked ? (
+                          <span className="flex items-center gap-1 text-slate-300">
+                            <Lock className="h-3.5 w-3.5" />
+                            Finale Locked ({prereqSolved}/19)
+                          </span>
+                        ) : isSolved ? (
                           <span className="flex items-center gap-1 text-emerald-400">
                             <CheckCircle2 className="h-3.5 w-3.5" />
                             Chamber Cleared
@@ -620,19 +664,33 @@ export const ReferenceGalleryModal: React.FC<{
 
                       <button
                         type="button"
-                        onClick={() => onSelectLevel(id)}
+                        disabled={isLocked}
+                        onClick={() => {
+                          if (!isLocked) onSelectLevel(id);
+                        }}
                         className={`mt-4 flex w-full max-w-xs items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold tracking-wide transition-all sm:text-sm ${
-                          isCurrent
-                            ? 'bg-gradient-to-r from-[#c89342] via-[#e5b86e] to-[#c89342] text-[#090d14] shadow-[0_4px_20px_rgba(212,162,89,0.35)] hover:brightness-110'
-                            : 'border border-[#d4a259]/55 bg-[#182336] text-[#f5d593] hover:bg-[#d4a259] hover:text-[#090d14]'
+                          isLocked
+                            ? 'cursor-not-allowed border border-slate-600/50 bg-[#141925] text-slate-400'
+                            : isCurrent
+                              ? 'bg-gradient-to-r from-[#c89342] via-[#e5b86e] to-[#c89342] text-[#090d14] shadow-[0_4px_20px_rgba(212,162,89,0.35)] hover:brightness-110'
+                              : 'border border-[#d4a259]/55 bg-[#182336] text-[#f5d593] hover:bg-[#d4a259] hover:text-[#090d14]'
                         }`}
                       >
-                        <Play className="h-3.5 w-3.5 fill-current" />
-                        {isCurrent
-                          ? `Continue Level ${lvl.id}`
-                          : isSolved
-                            ? `Replay Level ${lvl.id}`
-                            : `Enter Level ${lvl.id}`}
+                        {isLocked ? (
+                          <>
+                            <Lock className="h-3.5 w-3.5" />
+                            Locked · Clear Levels 1–19
+                          </>
+                        ) : (
+                          <>
+                            <Play className="h-3.5 w-3.5 fill-current" />
+                            {isCurrent
+                              ? `Continue Level ${lvl.id}`
+                              : isSolved
+                                ? `Replay Level ${lvl.id}`
+                                : `Enter Level ${lvl.id}`}
+                          </>
+                        )}
                       </button>
                     </div>
                   </div>

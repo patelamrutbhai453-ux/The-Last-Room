@@ -12,7 +12,14 @@ import {
   X,
 } from 'lucide-react';
 import { LEVEL_INSTRUCTIONS } from '../data/instructions';
-import { DIFFICULTY_TIERS, LEVEL_ORDER, LEVELS, TIER_ORDER } from '../data/levels';
+import {
+  countLevel20PrereqsSolved,
+  DIFFICULTY_TIERS,
+  isLevel20Unlocked,
+  LEVEL_ORDER,
+  LEVELS,
+  TIER_ORDER,
+} from '../data/levels';
 import {
   type CheckoutOrder,
   type CurrencyCode,
@@ -452,6 +459,8 @@ export const InstructionsModal: React.FC<InstructionsModalProps> = ({
                   const isSolved = solvedLevels.includes(id);
                   const isCurrent = id === currentLevelId;
                   const unlocked = isLevelPaid(id);
+                  const isPlayLocked = id === 20 && !isLevel20Unlocked(solvedLevels);
+                  const prereqSolved = isPlayLocked ? countLevel20PrereqsSolved(solvedLevels) : 19;
 
                   return (
                     <div
@@ -559,15 +568,31 @@ export const InstructionsModal: React.FC<InstructionsModalProps> = ({
                         <div className="mt-3 flex justify-center">
                           <button
                             type="button"
-                            onClick={() => onSelectLevel(id)}
-                            className="flex w-full max-w-xs items-center justify-center gap-2 rounded-xl border border-[#d4a259]/45 bg-[#182336] px-4 py-2 text-xs font-bold text-[#f5d593] hover:bg-[#d4a259] hover:text-[#090d14]"
+                            disabled={isPlayLocked}
+                            onClick={() => {
+                              if (!isPlayLocked) onSelectLevel(id);
+                            }}
+                            className={`flex w-full max-w-xs items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold ${
+                              isPlayLocked
+                                ? 'cursor-not-allowed border border-slate-600/50 bg-[#141925] text-slate-400'
+                                : 'border border-[#d4a259]/45 bg-[#182336] text-[#f5d593] hover:bg-[#d4a259] hover:text-[#090d14]'
+                            }`}
                           >
-                            <Play className="h-3.5 w-3.5 fill-current" />
-                            {isCurrent
-                              ? `Resume Level ${lvl.id}`
-                              : isSolved
-                                ? `Replay Level ${lvl.id}`
-                                : `Play Level ${lvl.id}`}
+                            {isPlayLocked ? (
+                              <>
+                                <Lock className="h-3.5 w-3.5" />
+                                Locked · Clear Levels 1–19 ({prereqSolved}/19)
+                              </>
+                            ) : (
+                              <>
+                                <Play className="h-3.5 w-3.5 fill-current" />
+                                {isCurrent
+                                  ? `Resume Level ${lvl.id}`
+                                  : isSolved
+                                    ? `Replay Level ${lvl.id}`
+                                    : `Play Level ${lvl.id}`}
+                              </>
+                            )}
                           </button>
                         </div>
                       </div>

@@ -20,10 +20,16 @@ import { QuickStartModal } from './components/QuickStartModal';
 import { TrophiesModal } from './components/TrophiesModal';
 import { evaluateUnlockedAchievements } from './data/achievements';
 import { LEVEL_INSTRUCTIONS } from './data/instructions';
-import { DIFFICULTY_TIERS, LEVELS } from './data/levels';
+import {
+  countLevel20PrereqsSolved,
+  DIFFICULTY_TIERS,
+  isLevel20Unlocked,
+  LEVEL_ORDER,
+  LEVELS,
+} from './data/levels';
 import { GameEngine } from './engine/GameEngine';
 import { crazyGames } from './sdk/crazyGamesAdapter';
-import type { CheckoutOrder, CurrencyCode } from './sdk/paymentGateway';
+import { type CheckoutOrder, type CurrencyCode, isVerifiedReceipt } from './sdk/paymentGateway';
 import {
   createFreshSave,
   loadSaveData,
@@ -133,6 +139,7 @@ export default function App() {
   const hintsUsedInRunRef = useRef(0);
   const subtitleTimerRef = useRef<number | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+  const lastVolumeRef = useRef<number>(settings.masterVolume > 0 ? settings.masterVolume : 0.75);
 
   useEffect(() => {
     if (saveData) saveRef.current = saveData;
@@ -318,21 +325,27 @@ export default function App() {
     const prevRecord = saveRef.current.levelRecords?.[levelId];
     const { merged, isNewBestTime } = mergeLevelRecord(prevRecord, runRecord);
 
-    commitSave((prev) => ({
-      ...prev,
-      currentLevel: nextId ?? levelId,
-      solvedLevels: prev.solvedLevels.includes(levelId)
+    commitSave((prev) => {
+      const nextSolved = prev.solvedLevels.includes(levelId)
         ? prev.solvedLevels
-        : [...prev.solvedLevels, levelId],
-      highestUnlockedLevel: Math.min(
-        20,
-        Math.max(prev.highestUnlockedLevel, nextId ?? levelId),
-      ) as LevelId,
-      levelRecords: {
-        ...(prev.levelRecords ?? {}),
-        [levelId]: merged,
-      },
-    }));
+        : [...prev.solvedLevels, levelId];
+      const maxUnlock = isLevel20Unlocked(nextSolved) ? 20 : 19;
+      const candidateNext = nextId ?? levelId;
+      const safeCurrent = candidateNext === 20 && !isLevel20Unlocked(nextSolved) ? 19 : candidateNext;
+      return {
+        ...prev,
+        currentLevel: safeCurrent as LevelId,
+        solvedLevels: nextSolved,
+        highestUnlockedLevel: Math.min(
+          maxUnlock,
+          Math.max(prev.highestUnlockedLevel, candidateNext),
+        ) as LevelId,
+        levelRecords: {
+          ...(prev.levelRecords ?? {}),
+          [levelId]: merged,
+        },
+      };
+    });
 
     setRecentCompletion({
       completedId: levelId,
@@ -447,6 +460,12 @@ export default function App() {
   const enterLevel = useCallback(
     (levelId: LevelId, freshState?: SaveData) => {
       const targetSave = freshState ?? saveRef.current;
+      if (levelId === 20 && !isLevel20Unlocked(targetSave.solvedLevels)) {
+        const cleared = countLevel20PrereqsSolved(targetSave.solvedLevels);
+        soundRef.current?.playError();
+        showToast(`Level 20 is locked! Clear Levels 1–19 first (${cleared}/19 completed).`, 4000);
+        return;
+      }
       const lvl = LEVELS[levelId];
       setLoadingLevelId(levelId);
       setRecentCompletion(null);
@@ -468,11 +487,17 @@ export default function App() {
 
         engineRef.current?.loadLevel(levelId, alreadySolved, collectedIds);
         setCurrentLevelId(levelId);
-        commitSave((prev) => ({
-          ...prev,
-          currentLevel: levelId,
-          highestUnlockedLevel: Math.max(prev.highestUnlockedLevel, levelId) as LevelId,
-        }));
+        commitSave((prev) => {
+          const maxUnlock = isLevel20Unlocked(prev.solvedLevels) ? 20 : 19;
+          return {
+            ...prev,
+            currentLevel: levelId,
+            highestUnlockedLevel: Math.min(
+              maxUnlock,
+              Math.max(prev.highestUnlockedLevel, levelId),
+            ) as LevelId,
+          };
+        });
 
         const shouldShowQuickStart =
           !targetSave.hasSeenQuickStart && settingsRef.current.playStyle === 'guided';
@@ -493,7 +518,7 @@ export default function App() {
         }
       }, 420);
     },
-    [commitSave, clearSubtitles, playSubtitleSequence],
+    [commitSave, clearSubtitles, playSubtitleSequence, showToast],
   );
 
   const handleNewGame = () => {
@@ -534,12 +559,25 @@ export default function App() {
   const handleContinue = () => {
     soundRef.current?.unlock();
     const existing = saveData ?? createFreshSave(1);
-    enterLevel(existing.currentLevel, existing);
+    let targetLevel = existing.currentLevel;
+    if (targetLevel === 20 && !isLevel20Unlocked(existing.solvedLevels)) {
+      const nextUnsolved = LEVEL_ORDER.find(
+        (id) => id < 20 && !existing.solvedLevels.includes(id),
+      );
+      targetLevel = nextUnsolved ?? 19;
+    }
+    enterLevel(targetLevel, existing);
   };
 
   const handleSelectLevel = (levelId: LevelId) => {
     soundRef.current?.unlock();
     const base = saveData ?? createFreshSave(levelId);
+    if (levelId === 20 && !isLevel20Unlocked(base.solvedLevels)) {
+      const cleared = countLevel20PrereqsSolved(base.solvedLevels);
+      soundRef.current?.playError();
+      showToast(`Level 20 is locked! Clear Levels 1–19 first (${cleared}/19 completed).`, 4000);
+      return;
+    }
     setSaveData(base);
     saveRef.current = base;
     enterLevel(levelId, base);
@@ -561,7 +599,11 @@ export default function App() {
       const nextSolved = prev.solvedLevels.includes(lvl.id)
         ? prev.solvedLevels
         : [...prev.solvedLevels, lvl.id];
-      const nextUnlocked = Math.min(20, Math.max(prev.highestUnlockedLevel, lvl.id + 1)) as LevelId;
+      const maxUnlock = isLevel20Unlocked(nextSolved) ? 20 : 19;
+      const nextUnlocked = Math.min(
+        maxUnlock,
+        Math.max(prev.highestUnlockedLevel, lvl.id + 1),
+      ) as LevelId;
       const nextEndings =
         endingChoice && !prev.endingsUnlocked.includes(endingChoice)
           ? [...prev.endingsUnlocked, endingChoice]
@@ -649,6 +691,11 @@ export default function App() {
   };
 
   const handlePurchaseComplete = (receipt: PurchaseReceipt) => {
+    if (!isVerifiedReceipt(receipt)) {
+      soundRef.current?.playError();
+      showToast('Payment verification required before unlocking.', 4000);
+      return;
+    }
     soundRef.current?.playUnlockSuccess();
     commitSave((prev) => {
       const nextIsPremium = prev.isPremium || receipt.sku === 'full_premium';
@@ -689,12 +736,12 @@ export default function App() {
     }
   };
 
-  const handleRequestHint = () => {
+  const handleRequestHint = useCallback(() => {
     if (settingsRef.current.playStyle === 'veteran') {
       showToast('Hints are disabled in Veteran Mode.');
       return;
     }
-    const lvl = LEVELS[currentLevelId];
+    const lvl = LEVELS[levelIdRef.current];
     const hint = lvl.hints[hintIndex % lvl.hints.length];
     setHintIndex((i) => i + 1);
     hintsUsedInRunRef.current += 1;
@@ -706,7 +753,76 @@ export default function App() {
         durationMs: 6500,
       },
     ]);
-  };
+  }, [hintIndex, playSubtitleSequence, showToast]);
+
+  const handleToggleMute = useCallback(() => {
+    const current = settingsRef.current;
+    if (current.masterVolume > 0) {
+      lastVolumeRef.current = current.masterVolume;
+      const next = { ...current, masterVolume: 0 };
+      setSettings(next);
+      persistSettings(next);
+      soundRef.current?.updateSettings(next);
+      engineRef.current?.updateSettings(next);
+      showToast('Audio muted', 1800);
+    } else {
+      const restored = lastVolumeRef.current > 0 ? lastVolumeRef.current : 0.75;
+      const next = { ...current, masterVolume: restored };
+      setSettings(next);
+      persistSettings(next);
+      soundRef.current?.updateSettings(next);
+      soundRef.current?.unlock();
+      engineRef.current?.updateSettings(next);
+      showToast(`Audio on (${Math.round(restored * 100)}%)`, 1800);
+    }
+  }, [showToast]);
+
+  // Desktop quick hotkeys (I = Items, J = Clues, H = Hint) — active only during live gameplay
+  useEffect(() => {
+    const onShortcutKey = (e: KeyboardEvent) => {
+      if (
+        e.repeat ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey ||
+        screenRef.current !== 'playing' ||
+        activePuzzle ||
+        modalView ||
+        activeClue ||
+        pendingOrder
+      ) {
+        return;
+      }
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')
+      ) {
+        return;
+      }
+
+      if (e.code === 'KeyI') {
+        e.preventDefault();
+        soundRef.current?.playClick();
+        clearSubtitles();
+        engineRef.current?.setActive(false);
+        crazyGames.gameplayStop();
+        setModalView('inventory');
+      } else if (e.code === 'KeyJ') {
+        e.preventDefault();
+        soundRef.current?.playClick();
+        clearSubtitles();
+        engineRef.current?.setActive(false);
+        crazyGames.gameplayStop();
+        setModalView('clues');
+      } else if (e.code === 'KeyH') {
+        e.preventDefault();
+        handleRequestHint();
+      }
+    };
+    window.addEventListener('keydown', onShortcutKey);
+    return () => window.removeEventListener('keydown', onShortcutKey);
+  }, [activePuzzle, modalView, activeClue, pendingOrder, clearSubtitles, handleRequestHint]);
 
   const handleReturnToLevelSelect = () => {
     clearSubtitles();
@@ -804,6 +920,8 @@ export default function App() {
           showTouchControls={showTouchControls}
           isDoorOpen={isCurrentDoorOpen}
           pointerLocked={pointerLocked}
+          isMuted={settings.masterVolume <= 0}
+          onToggleMute={handleToggleMute}
           onMobileMove={(x, y) => engineRef.current?.setMobileMove(x, y)}
           onInteract={() => engineRef.current?.triggerInteract()}
           onOpenInventory={() => handleOpenInGameModal('inventory')}

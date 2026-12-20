@@ -98,7 +98,7 @@ export const LEVELS: Record<LevelId, LevelConfig> = {
     hints: [
       'Inspect the vintage field radio on the side table and the scattered letters along the floorboards.',
       'Check the stone wall urn on the left side of the hallway — an engraved date completes the four-digit code.',
-      'Combine the estate year (18) and the midnight chime digits (94) on the door lock: 1894.',
+      'Place the estate founding century from the wall urn first, followed by the final pair hinted by the midnight letters and radio.',
     ],
     introLines: [
       {
@@ -137,7 +137,7 @@ export const LEVELS: Record<LevelId, LevelConfig> = {
     hints: [
       'Read the glowing blue cipher terminal on the wooden desk beside the green lamp.',
       'Inspect the golden Jester painting on the right bookcase and both marble busts flanking the vault.',
-      'Set the four cardinal medallions to: North = Stag, East = Bull, South = Owl, West = Ram.',
+      'Match each cardinal direction on the wheel with the beast clue paired to it across the desk terminal, busts, and portrait.',
     ],
     introLines: [
       {
@@ -180,7 +180,7 @@ export const LEVELS: Record<LevelId, LevelConfig> = {
     hints: [
       'Pick up the Golden Escapement Gear resting on the right-hand clockmaker workbench.',
       'Inspect the leather horology tomes stacked on the wooden floor to learn the ritual time.',
-      'Install the gear and set the grandfather clock hands to 11:45 (fifteen minutes before midnight).',
+      'After fitting the escapement gear, count back a quarter hour from midnight as described in the horologist tomes.',
     ],
     introLines: [
       {
@@ -219,7 +219,7 @@ export const LEVELS: Record<LevelId, LevelConfig> = {
     hints: [
       'Pick up the Emerald Catalyst Vial from the round foreground metal table beneath the pendant lamp.',
       'Read the Lab Synthesis Ledger on the rear cyan-lit fume hood bench.',
-      'Set the three synthesis gauges to: Aether = 70%, Verdigris = 40%, Lumen = 90%.',
+      'Keep Verdigris lowest, Aether in the upper middle range, and Lumen highest—verify the exact readings in your Clues Journal.',
     ],
     introLines: [
       {
@@ -258,7 +258,7 @@ export const LEVELS: Record<LevelId, LevelConfig> = {
     hints: [
       'Take the Resonance Crystal glowing atop the left stone pedestal.',
       'Examine the central carved rune obelisk to learn the four-part cosmic ignition order.',
-      'Activate the Stargate glyphs in order: Star -> Tide -> Eclipse -> Crown.',
+      'Follow the cosmic story from the obelisk chronologically: start with the night sky light, then ocean pull, shadow crossing, and royal finish.',
     ],
     introLines: [
       {
@@ -301,7 +301,7 @@ export const LEVELS: Record<LevelId, LevelConfig> = {
     hints: [
       'Inspect the left and right carved sandstone pilasters to learn the three golden seals.',
       'Approach the Hooded Guardian in front of the golden vault door to uncover the truth about the Radio Voice.',
-      'Set the three golden seals: Upper Left = All-Seeing Triangle, Upper Right = Eight-Spoked Wheel, Center = Awakening Eye.',
+      'Assign the geometric symbol to the upper left, the spoked emblem to the upper right, and the watcher motif to the center seal.',
     ],
     introLines: [
       {
@@ -340,7 +340,7 @@ export const LEVELS: Record<LevelId, LevelConfig> = {
     hints: [
       'Pick up the Sun-Glass Prism resting beside the glowing orchids on the left planter bed.',
       'Inspect the weathered Botanist Plaque on the right stone planter for the exact valve counts.',
-      'Set the Conservatory Valves to: Sun = 3, Rain = 1, Moon = 4.',
+      'Check your recorded Botanist Plaque: Rain takes the smallest turn, Sun sits mid-range, and Moon requires the highest flow.',
     ],
     introLines: [
       {
@@ -379,7 +379,7 @@ export const LEVELS: Record<LevelId, LevelConfig> = {
     hints: [
       'Take the Brass Tuning Fork from the wooden crate on the right side of the belfry.',
       'Read the Bellringer Musical Score pinned to the left stone pillar.',
-      'Ring the four bronze bells in exact order: Great Bass -> Silver Treble -> Tenor -> Great Bass.',
+      'Notice the chord starts and ends on the deepest resonant bell, bridging the brightest and middle voices in between.',
     ],
     introLines: [
       {
@@ -418,7 +418,7 @@ export const LEVELS: Record<LevelId, LevelConfig> = {
     hints: [
       'Pick up the Silver Focusing Lens resting on the velvet gallery bench.',
       'Inspect the Optics Blueprint mounted on the left gilded wall panel.',
-      'Set the three gilded mirror angles to: Mirror I = 45°, Mirror II = 135°, Mirror III = 90°.',
+      'Use the Optics Blueprint to angle the west mirror sharply inward, deflect the east mirror obtusely, and finish straight ahead.',
     ],
     introLines: [
       {
@@ -461,7 +461,7 @@ export const LEVELS: Record<LevelId, LevelConfig> = {
     hints: [
       'Pick up the Brass Star Chart from the circular astronomer table on the right.',
       'Inspect the Telescope Logbook beside the great brass refractor on the left.',
-      'Align the three celestial rings to: Inner Ring = Mercury, Middle Ring = Saturn, Outer Ring = Eclipse.',
+      'Place the innermost swift planet closest to the sun, the ringed giant in the middle orbit, and the darkened event on the outer rim.',
     ],
     introLines: [
       {
@@ -500,7 +500,7 @@ export const LEVELS: Record<LevelId, LevelConfig> = {
     hints: [
       'Pick up the Iron Cellar Key from the candlelit barrel table on the right.',
       'Inspect both the Sommelier Ledger on the left rack and the chalk-marked oak cask near the rear arch.',
-      'Combine the Reserve Cask prefix (47) with the midnight bottling seal (29): 4729.',
+      'Open your Clues Journal and put the cask number from the ledger before the bottling day chalked onto the rear oak stave.',
     ],
     introLines: [
       {
@@ -539,7 +539,7 @@ export const LEVELS: Record<LevelId, LevelConfig> = {
     hints: [
       'Take the Obsidian Crypt Sigil resting beside the left funeral brazier.',
       'Read the carved Epitaph Tablet mounted on the right sarcophagus plinth.',
-      'Activate the four crypt runes in exact order: Eclipse -> Flame -> Void -> Star.',
+      'Tap the runes in the exact historical order carved on the epitaph: darkness first, then fire, then depth, then guiding light.',
     ],
     introLines: [
       {
@@ -578,7 +578,7 @@ export const LEVELS: Record<LevelId, LevelConfig> = {
     hints: [
       'Pick up the Brass Pendulum Weight on the left riveted worktable.',
       'Read the engraved Horologist Cipher Plate mounted on the right gear stanchion.',
-      'Set the Master Chronometer dial to exactly 07:25.',
+      'Count the morning bells and dawn minutes described on the Horologist Cipher Plate to position both chronometer hands.',
     ],
     introLines: [
       {
@@ -617,7 +617,7 @@ export const LEVELS: Record<LevelId, LevelConfig> = {
     hints: [
       'Collect the Amber Reagent Phial from the front apothecary workbench.',
       'Inspect the stained Formula Scroll pinned to the copper distillation column.',
-      'Dial the distillation manifold to: Aether = 90%, Verdigris = 20%, Lumen = 60%.',
+      'Drive Aether highest, keep Verdigris restrained near the bottom, and balance Lumen between the two using your scroll notes.',
     ],
     introLines: [
       {
@@ -660,7 +660,7 @@ export const LEVELS: Record<LevelId, LevelConfig> = {
     hints: [
       'Retrieve the Aqua Quartz Prism glowing atop the left submerged stone pier.',
       'Examine the corroded Engineer Tide Plaque on the right cistern wall.',
-      'Balance the three floodgate valves to: Sun = 5, Rain = 2, Moon = 5.',
+      'Equalize the Sun and Moon counterweights to the maximum tide reading while holding Rain much lower per the plaque.',
     ],
     introLines: [
       {
@@ -699,7 +699,7 @@ export const LEVELS: Record<LevelId, LevelConfig> = {
     hints: [
       'Pick up the Forged Iron Clapper lying on the right timber beam crate.',
       'Study the rain-soaked Carillon Manuscript nailed to the left spire column.',
-      'Ring the four bells in exact sequence: Sanctus -> Great Bass -> Silver Treble -> Tenor.',
+      'Open the storm with the sacred bell named first in the choir sheet, then move from thunderous depth to clear high ring and closing voice.',
     ],
     introLines: [
       {
@@ -738,7 +738,7 @@ export const LEVELS: Record<LevelId, LevelConfig> = {
     hints: [
       'Take the Obsidian Focusing Lens from the central velvet display stand.',
       'Inspect the Refraction Theorem Plaque engraved beside the left obsidian pillar.',
-      'Orient the three mirrors to: Mirror I = 135°, Mirror II = 45°, Mirror III = 135°.',
+      'Mirror I and Mirror III share the same obtuse deflection angle, framing the sharper acute bounce on Mirror II between them.',
     ],
     introLines: [
       {
@@ -777,7 +777,7 @@ export const LEVELS: Record<LevelId, LevelConfig> = {
     hints: [
       'Collect the Astral Bronze Key atop the left brass astrolabe pedestal.',
       'Read both the Northern Star Scroll and Southern Constellation Tablet across the hall.',
-      'Align the nocturnal zodiac wheel to: North = Wolf, East = Serpent, South = Stag, West = Owl.',
+      'Compare both constellation tablets carefully—every beast stands shifted from the daytime Library wheel you solved earlier.',
     ],
     introLines: [
       {
@@ -816,7 +816,7 @@ export const LEVELS: Record<LevelId, LevelConfig> = {
     hints: [
       'Pick up the Master Cipher Key resting beside the brass memory chest on the left.',
       'Inspect both the Left Brazier Plaque and Right Treasury Ledger to assemble all four digits.',
-      'Enter the shadow treasury combination: 9306.',
+      'Read the brazier plaque count for the opening pair, then append the audit ledger count for the closing pair.',
     ],
     introLines: [
       {
@@ -855,7 +855,7 @@ export const LEVELS: Record<LevelId, LevelConfig> = {
     hints: [
       'Pick up the Sovereign Star Disc resting on the right golden altar table.',
       'Inspect the Final Testament engraved on the left obsidian monolith.',
-      'Align the Sovereign Orrery to: Inner Ring = Venus, Middle Ring = Mars, Outer Ring = Comet.',
+      'Match memory, courage, and the shattering sky from the Final Testament to the inner, middle, and outer sovereign rings respectively.',
     ],
     introLines: [
       {
@@ -882,6 +882,18 @@ export const LEVELS: Record<LevelId, LevelConfig> = {
 export const LEVEL_ORDER: LevelId[] = [
   1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
 ];
+
+export const LEVEL_20_PREREQUISITES: LevelId[] = [
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+];
+
+export function countLevel20PrereqsSolved(solvedLevels: LevelId[]): number {
+  return LEVEL_20_PREREQUISITES.filter((id) => solvedLevels.includes(id)).length;
+}
+
+export function isLevel20Unlocked(solvedLevels: LevelId[]): boolean {
+  return LEVEL_20_PREREQUISITES.every((id) => solvedLevels.includes(id));
+}
 
 export const ENDINGS: Record<string, EndingInfo> = {
   awakening: {

@@ -1,6 +1,8 @@
-package com.example
+package com.thelastroom.game
 
 import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
@@ -27,6 +29,9 @@ class MainActivity : ComponentActivity() {
   @SuppressLint("SetJavaScriptEnabled")
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+
+    // Ensure WebView remote debugging is disabled in all builds
+    WebView.setWebContentsDebuggingEnabled(false)
 
     val darkBarColor = Color.parseColor("#090d14")
     enableEdgeToEdge(
@@ -56,12 +61,10 @@ class MainActivity : ComponentActivity() {
       settings.apply {
         javaScriptEnabled = true
         domStorageEnabled = true
+        allowFileAccess = false
+        allowContentAccess = false
         @Suppress("DEPRECATION")
-        databaseEnabled = true
-        allowFileAccess = true
-        allowContentAccess = true
-        @Suppress("DEPRECATION")
-        allowFileAccessFromFileURLs = true
+        allowFileAccessFromFileURLs = false
         @Suppress("DEPRECATION")
         allowUniversalAccessFromFileURLs = false
         mediaPlaybackRequiresUserGesture = false
@@ -81,8 +84,55 @@ class MainActivity : ComponentActivity() {
           view: WebView?,
           request: WebResourceRequest?,
         ): Boolean {
-          val url = request?.url?.toString() ?: return true
-          return !url.startsWith("file:///android_asset/")
+          val uri = request?.url ?: return true
+          val url = uri.toString()
+          if (url.startsWith("file:///android_asset/")) {
+            return false
+          }
+
+          val scheme = uri.scheme?.lowercase() ?: return true
+          val host = uri.host?.lowercase() ?: ""
+
+          // Allow official Razorpay HTTPS checkout pages inside the WebView
+          if (
+            scheme == "https" &&
+            (host == "checkout.razorpay.com" ||
+              host == "api.razorpay.com" ||
+              host.endsWith(".razorpay.com"))
+          ) {
+            return false
+          }
+
+          // Launch verified UPI payment app intents externally when triggered by Razorpay Checkout
+          if (scheme in setOf("upi", "tez", "phonepe", "paytmmp", "bhim")) {
+            return try {
+              val intent = Intent(Intent.ACTION_VIEW, uri).apply {
+                addCategory(Intent.CATEGORY_BROWSABLE)
+              }
+              if (intent.resolveActivity(packageManager) != null) {
+                startActivity(intent)
+              } else {
+                Toast.makeText(
+                  this@MainActivity,
+                  "No UPI app found to handle this payment.",
+                  Toast.LENGTH_SHORT,
+                ).show()
+              }
+              true
+            } catch (_: ActivityNotFoundException) {
+              Toast.makeText(
+                this@MainActivity,
+                "No UPI app found to handle this payment.",
+                Toast.LENGTH_SHORT,
+              ).show()
+              true
+            } catch (_: Exception) {
+              true
+            }
+          }
+
+          // Block all other external or unexpected navigation targets
+          return true
         }
       }
     }

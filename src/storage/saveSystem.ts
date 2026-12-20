@@ -1,3 +1,4 @@
+import { isLevel20Unlocked } from '../data/levels';
 import type { GameSettings, LevelId, SaveData } from '../types/game';
 
 const SAVE_KEY = 'the_last_room_save_v1';
@@ -41,8 +42,19 @@ export function loadSaveData(): SaveData | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as SaveData;
     if (!parsed || typeof parsed.currentLevel !== 'number') return null;
+    const solvedLevels = Array.isArray(parsed.solvedLevels) ? parsed.solvedLevels : [];
+    const lv20Open = isLevel20Unlocked(solvedLevels);
+    const safeCurrentLevel = (
+      parsed.currentLevel === 20 && !lv20Open ? 19 : Math.min(20, Math.max(1, parsed.currentLevel))
+    ) as LevelId;
+    const safeHighest = (
+      !lv20Open ? Math.min(19, Math.max(1, parsed.highestUnlockedLevel || 1)) : Math.min(20, Math.max(1, parsed.highestUnlockedLevel || 20))
+    ) as LevelId;
     return {
       ...parsed,
+      currentLevel: safeCurrentLevel,
+      highestUnlockedLevel: safeHighest,
+      solvedLevels,
       isPremium: Boolean(parsed.isPremium),
       unlockedSolutions: Array.isArray(parsed.unlockedSolutions) ? parsed.unlockedSolutions : [],
       unlockedTiers: Array.isArray(parsed.unlockedTiers) ? parsed.unlockedTiers : [],
@@ -81,11 +93,48 @@ export function clearSaveData(): void {
   }
 }
 
+function clampNum(val: unknown, min: number, max: number, fallback: number): number {
+  const n = typeof val === 'number' && Number.isFinite(val) ? val : fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
 export function loadSettings(): GameSettings {
   try {
     const raw = window.localStorage.getItem(SETTINGS_KEY);
     if (!raw) return { ...DEFAULT_SETTINGS };
-    return { ...DEFAULT_SETTINGS, ...(JSON.parse(raw) as Partial<GameSettings>) };
+    const parsed = JSON.parse(raw) as Partial<GameSettings>;
+    const quality =
+      parsed.quality === 'low' || parsed.quality === 'medium' || parsed.quality === 'high'
+        ? parsed.quality
+        : DEFAULT_SETTINGS.quality;
+    const touchControlsMode =
+      parsed.touchControlsMode === 'auto' ||
+      parsed.touchControlsMode === 'always' ||
+      parsed.touchControlsMode === 'off'
+        ? parsed.touchControlsMode
+        : DEFAULT_SETTINGS.touchControlsMode;
+    const playStyle =
+      parsed.playStyle === 'guided' || parsed.playStyle === 'veteran'
+        ? parsed.playStyle
+        : DEFAULT_SETTINGS.playStyle;
+    return {
+      masterVolume: clampNum(parsed.masterVolume, 0, 1, DEFAULT_SETTINGS.masterVolume),
+      musicVolume: clampNum(parsed.musicVolume, 0, 1, DEFAULT_SETTINGS.musicVolume),
+      sfxVolume: clampNum(parsed.sfxVolume, 0, 1, DEFAULT_SETTINGS.sfxVolume),
+      mouseSensitivity: clampNum(
+        parsed.mouseSensitivity,
+        0.4,
+        2.2,
+        DEFAULT_SETTINGS.mouseSensitivity,
+      ),
+      quality,
+      showSubtitles:
+        typeof parsed.showSubtitles === 'boolean'
+          ? parsed.showSubtitles
+          : DEFAULT_SETTINGS.showSubtitles,
+      touchControlsMode,
+      playStyle,
+    };
   } catch {
     return { ...DEFAULT_SETTINGS };
   }

@@ -7,6 +7,7 @@ import {
   Download,
   Flame,
   HelpCircle,
+  Lock,
   Play,
   RotateCcw,
   Settings,
@@ -18,7 +19,13 @@ import {
   X,
 } from 'lucide-react';
 import { ACHIEVEMENTS } from '../data/achievements';
-import { DIFFICULTY_TIERS, LEVELS, TIER_ORDER } from '../data/levels';
+import {
+  countLevel20PrereqsSolved,
+  DIFFICULTY_TIERS,
+  isLevel20Unlocked,
+  LEVELS,
+  TIER_ORDER,
+} from '../data/levels';
 import { type CurrencyCode, formatPrice, PRICING } from '../sdk/paymentGateway';
 import type { DifficultyTier, LevelId, PlayStyle, SaveData } from '../types/game';
 import { countTotalStars, countVeteranClears, formatRunTime } from '../utils/mastery';
@@ -164,6 +171,12 @@ export const MainMenu: React.FC<MainMenuProps> = ({
             </span>
           </div>
         )}
+        <div className="h-1 w-full overflow-hidden rounded-full bg-white/10">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-[#c89342] via-[#f2ca78] to-emerald-400 transition-all duration-500"
+            style={{ width: `${Math.min(100, Math.round((solvedCount / 20) * 100))}%` }}
+          />
+        </div>
       </div>
 
       {/* Completion Banner when returned straight out after clearing a level */}
@@ -502,7 +515,9 @@ export const MainMenu: React.FC<MainMenuProps> = ({
               {activeTierConfig.levelIds.map((id) => {
                 const lvl = LEVELS[id];
                 const isSolved = solvedLevels.includes(id);
-                const isHighlightedNext = recentCompletion?.nextId === id;
+                const isLocked = id === 20 && !isLevel20Unlocked(solvedLevels);
+                const prereqSolved = isLocked ? countLevel20PrereqsSolved(solvedLevels) : 19;
+                const isHighlightedNext = !isLocked && recentCompletion?.nextId === id;
                 const record = saveData?.levelRecords?.[id];
 
                 return (
@@ -510,32 +525,49 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                     {/* Centered Level Crest Node */}
                     <div
                       className={`mb-2 flex h-8 w-8 items-center justify-center rounded-full border-2 font-display text-[11px] font-bold shadow-md ${
-                        isSolved
-                          ? 'border-emerald-400 bg-[#0d221c] text-emerald-300 shadow-[0_0_12px_rgba(52,211,153,0.3)]'
-                          : isHighlightedNext
-                            ? 'border-[#f3cf85] bg-[#2a1f0e] text-[#f7dca0] shadow-[0_0_14px_rgba(212,162,89,0.45)]'
-                            : `${activeTierConfig.borderClass} bg-[#111927] ${activeTierConfig.textClass}`
+                        isLocked
+                          ? 'border-slate-500/70 bg-[#121621] text-slate-400'
+                          : isSolved
+                            ? 'border-emerald-400 bg-[#0d221c] text-emerald-300 shadow-[0_0_12px_rgba(52,211,153,0.3)]'
+                            : isHighlightedNext
+                              ? 'border-[#f3cf85] bg-[#2a1f0e] text-[#f7dca0] shadow-[0_0_14px_rgba(212,162,89,0.45)]'
+                              : `${activeTierConfig.borderClass} bg-[#111927] ${activeTierConfig.textClass}`
                       }`}
                     >
-                      {isSolved ? <CheckCircle2 className="h-4 w-4" /> : lvl.roman}
+                      {isLocked ? (
+                        <Lock className="h-3.5 w-3.5" />
+                      ) : isSolved ? (
+                        <CheckCircle2 className="h-4 w-4" />
+                      ) : (
+                        lvl.roman
+                      )}
                     </div>
 
                     <button
                       type="button"
-                      onClick={() => onSelectLevel(id)}
+                      disabled={isLocked}
+                      onClick={() => {
+                        if (!isLocked) onSelectLevel(id);
+                      }}
                       className={`group relative w-full overflow-hidden rounded-xl border bg-gradient-to-b from-[#131c2c] to-[#0a0f18] text-center shadow-[0_10px_28px_rgba(0,0,0,0.5)] transition-all ${
-                        isHighlightedNext
-                          ? 'border-[#e7be72] ring-1 ring-[#d4a259]/50'
-                          : isSolved
-                            ? 'border-emerald-400/40 hover:border-emerald-400/75'
-                            : 'border-[#d4a259]/28 hover:border-[#e7be72]/75'
+                        isLocked
+                          ? 'cursor-not-allowed border-slate-600/45 opacity-85'
+                          : isHighlightedNext
+                            ? 'border-[#e7be72] ring-1 ring-[#d4a259]/50'
+                            : isSolved
+                              ? 'border-emerald-400/40 hover:border-emerald-400/75'
+                              : 'border-[#d4a259]/28 hover:border-[#e7be72]/75'
                       }`}
                     >
                       {/* Fixed-height Artwork Header */}
                       <div className="relative h-36 w-full shrink-0 overflow-hidden bg-[#0c121e] sm:h-40">
                         <LevelArtwork
                           level={lvl}
-                          className="transition-transform duration-500 group-hover:scale-105"
+                          className={
+                            isLocked
+                              ? 'opacity-35 grayscale'
+                              : 'transition-transform duration-500 group-hover:scale-105'
+                          }
                         />
                         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b1019] via-[#0b1019]/25 to-[#060910]/45" />
 
@@ -550,10 +582,26 @@ export const MainMenu: React.FC<MainMenuProps> = ({
 
                         {/* Centered Top Tier & Level Label */}
                         <div className="absolute inset-x-0 top-2.5 flex justify-center">
-                          <span className="rounded border border-[#d4a259]/35 bg-[#090d14]/84 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#e7be72]">
-                            {activeTierConfig.label} · Level {lvl.id}
+                          <span
+                            className={`rounded border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] ${
+                              isLocked
+                                ? 'border-slate-500/60 bg-[#090d14]/90 text-slate-300'
+                                : 'border-[#d4a259]/35 bg-[#090d14]/84 text-[#e7be72]'
+                            }`}
+                          >
+                            {isLocked
+                              ? `Locked · ${prereqSolved}/19 Cleared`
+                              : `${activeTierConfig.label} · Level ${lvl.id}`}
                           </span>
                         </div>
+
+                        {isLocked && (
+                          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                            <div className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-400/60 bg-[#090d14]/85 text-slate-200 shadow-lg">
+                              <Lock className="h-5 w-5" />
+                            </div>
+                          </div>
+                        )}
 
                         {/* Centered Title Overlay */}
                         <div className="absolute inset-x-3 bottom-2.5 text-center">
@@ -561,52 +609,61 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                             {lvl.title}
                           </div>
                           <div className="mt-0.5 text-[11px] text-[#cfd8e6]">
-                            {lvl.taskSummary}
+                            {isLocked ? 'Clear Levels 1–19 to unlock the finale' : lvl.taskSummary}
                           </div>
                         </div>
                       </div>
 
                       {/* Centered Bottom Bar with Mastery Stars & Best Time */}
                       <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 border-t border-white/8 px-4 py-2.5 text-xs">
-                        {record ? (
+                        {isLocked ? (
+                          <span className="flex items-center gap-1.5 font-semibold text-slate-300">
+                            <Lock className="h-3 w-3" />
+                            Locked · Clear {prereqSolved}/19 Levels
+                          </span>
+                        ) : (
                           <>
-                            <span className="inline-flex items-center gap-0.5 text-[#ffd978]">
-                              {[1, 2, 3].map((n) => (
-                                <Star
-                                  key={n}
-                                  className={`h-3.5 w-3.5 ${
-                                    n <= record.stars ? 'fill-current' : 'opacity-25'
-                                  }`}
-                                />
-                              ))}
-                            </span>
-                            <span className="inline-flex items-center gap-1 font-mono-tabular text-[11px] text-[#b9c3d1]">
-                              <Timer className="h-3 w-3 text-[#d4a259]" />
-                              {formatRunTime(record.bestSeconds)}
-                            </span>
-                            {record.veteranCleared && (
-                              <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-amber-400">
-                                <Flame className="h-3 w-3" />
-                                Vet
+                            {record ? (
+                              <>
+                                <span className="inline-flex items-center gap-0.5 text-[#ffd978]">
+                                  {[1, 2, 3].map((n) => (
+                                    <Star
+                                      key={n}
+                                      className={`h-3.5 w-3.5 ${
+                                        n <= record.stars ? 'fill-current' : 'opacity-25'
+                                      }`}
+                                    />
+                                  ))}
+                                </span>
+                                <span className="inline-flex items-center gap-1 font-mono-tabular text-[11px] text-[#b9c3d1]">
+                                  <Timer className="h-3 w-3 text-[#d4a259]" />
+                                  {formatRunTime(record.bestSeconds)}
+                                </span>
+                                {record.veteranCleared && (
+                                  <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-amber-400">
+                                    <Flame className="h-3 w-3" />
+                                    Vet
+                                  </span>
+                                )}
+                              </>
+                            ) : isSolved ? (
+                              <span className="font-semibold text-emerald-400">Task Cleared</span>
+                            ) : isHighlightedNext ? (
+                              <span className="font-semibold text-[#f3cf85]">Next Task</span>
+                            ) : (
+                              <span className={activeTierConfig.textClass}>
+                                {activeTierConfig.label} Task
                               </span>
                             )}
+                            <span aria-hidden="true" className="text-white/25">
+                              ·
+                            </span>
+                            <span className="flex items-center gap-1 font-semibold text-[#e7be72] transition-colors group-hover:text-[#fff1d0]">
+                              <Play className="h-3 w-3 fill-current" />
+                              {isSolved ? 'Replay' : 'Play Level'}
+                            </span>
                           </>
-                        ) : isSolved ? (
-                          <span className="font-semibold text-emerald-400">Task Cleared</span>
-                        ) : isHighlightedNext ? (
-                          <span className="font-semibold text-[#f3cf85]">Next Task</span>
-                        ) : (
-                          <span className={activeTierConfig.textClass}>
-                            {activeTierConfig.label} Task
-                          </span>
                         )}
-                        <span aria-hidden="true" className="text-white/25">
-                          ·
-                        </span>
-                        <span className="flex items-center gap-1 font-semibold text-[#e7be72] transition-colors group-hover:text-[#fff1d0]">
-                          <Play className="h-3 w-3 fill-current" />
-                          {isSolved ? 'Replay' : 'Play Level'}
-                        </span>
                       </div>
                     </button>
                   </div>

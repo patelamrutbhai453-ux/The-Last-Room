@@ -1,6 +1,6 @@
 {
   "name": "THE LAST ROOM",
-  "description": "A cinematic 3D first-person mystery and escape room browser game across six atmospheric levels built with Three.js.",
+  "description": "A cinematic 3D first-person mystery and escape room game across 20 atmospheric chambers and 5 escalating tiers built with Three.js.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

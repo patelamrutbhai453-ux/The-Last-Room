@@ -10,6 +10,8 @@ import {
   Navigation,
   Pause,
   Timer,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { DIFFICULTY_TIERS } from '../data/levels';
 import type {
@@ -35,6 +37,8 @@ interface GameHUDProps {
   showTouchControls: boolean;
   isDoorOpen: boolean;
   pointerLocked: boolean;
+  isMuted: boolean;
+  onToggleMute: () => void;
   onMobileMove: (x: number, y: number) => void;
   onInteract: () => void;
   onOpenInventory: () => void;
@@ -58,6 +62,8 @@ export const GameHUD: React.FC<GameHUDProps> = ({
   showTouchControls,
   isDoorOpen,
   pointerLocked,
+  isMuted,
+  onToggleMute,
   onMobileMove,
   onInteract,
   onOpenInventory,
@@ -91,7 +97,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                   isVeteran
                     ? underPar
                       ? 'font-bold text-amber-300'
-                      : 'text-rose-300'
+                      : 'animate-pulse font-semibold text-rose-300'
                     : 'text-[#c8d0dc]'
                 }`}
               >
@@ -169,6 +175,20 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             >
               <ImageIcon className="h-4 w-4 shrink-0 text-[#d4a259]" />
               <span className="whitespace-nowrap">Rooms</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onToggleMute}
+              aria-label={isMuted ? 'Unmute audio' : 'Mute audio'}
+              title={isMuted ? 'Unmute Audio' : 'Mute Audio'}
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border bg-[#090d14]/88 transition-colors sm:h-10 sm:w-10 ${
+                isMuted
+                  ? 'border-rose-400/45 text-rose-300 hover:border-rose-300'
+                  : 'border-white/12 text-[#e6e1d6] hover:border-[#d4a259]/50 hover:text-[#f3cf85]'
+              }`}
+            >
+              {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
             </button>
 
             <button
@@ -285,12 +305,22 @@ export const GameHUD: React.FC<GameHUDProps> = ({
         )}
 
         {!showTouchControls && (
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-md border border-white/8 bg-[#090d14]/75 px-3.5 py-1.5 text-[11px] text-[#9aa5b8]">
+          <div className="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1 rounded-md border border-white/8 bg-[#090d14]/75 px-3.5 py-1.5 text-[11px] text-[#9aa5b8]">
             <span>WASD Move</span>
             <span aria-hidden="true">·</span>
             <span>{pointerLocked ? 'Mouse Look Active' : 'Click or Drag to Look'}</span>
             <span aria-hidden="true">·</span>
             <span>E Interact</span>
+            <span aria-hidden="true">·</span>
+            <span>I Items</span>
+            <span aria-hidden="true">·</span>
+            <span>J Clues</span>
+            {!isVeteran && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>H Hint</span>
+              </>
+            )}
             <span aria-hidden="true">·</span>
             <span>ESC Pause</span>
           </div>

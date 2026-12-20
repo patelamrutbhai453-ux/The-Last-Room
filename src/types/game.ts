@@ -137,9 +137,12 @@ export interface PurchaseReceipt {
   sku: 'single_level' | 'tier_bundle' | 'full_premium';
   title: string;
   amountDisplay: string;
-  method: 'upi' | 'card' | 'wallet';
+  method: 'upi' | 'card' | 'wallet' | 'razorpay';
   levelId?: LevelId;
   tier?: DifficultyTier;
+  razorpayOrderId?: string;
+  razorpayPaymentId?: string;
+  verified?: boolean;
   paidAt: number;
 }
 

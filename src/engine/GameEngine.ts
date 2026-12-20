@@ -248,6 +248,8 @@ export class GameEngine {
       this.mobileMoveX = 0;
       this.mobileMoveY = 0;
       this.isDraggingLook = false;
+      this.activeTouchId = null;
+      this.touchMovedDist = 0;
       this.releasePointerLock();
     }
   }
@@ -298,6 +300,15 @@ export class GameEngine {
     );
     if (idx !== -1) {
       const obj = this.currentLevel.interactables[idx];
+      const linkedCollider = obj.userData.colliderRef as
+        | { minX: number; maxX: number; minZ: number; maxZ: number }
+        | undefined;
+      if (linkedCollider) {
+        const cIdx = this.currentLevel.colliders.indexOf(linkedCollider);
+        if (cIdx !== -1) {
+          this.currentLevel.colliders.splice(cIdx, 1);
+        }
+      }
       obj.parent?.remove(obj);
       disposeObjectTree(obj);
       this.currentLevel.interactables.splice(idx, 1);
@@ -306,12 +317,15 @@ export class GameEngine {
         this.lastHoveredId = null;
         this.callbacks.onTargetChange(null);
       }
+      this.lastCompassTime = 0;
+      this.lastRaycastTime = 0;
     }
   }
 
   public openCurrentLevelDoor(): void {
     if (!this.currentLevel) return;
     this.currentLevel.openExitDoor();
+    this.lastCompassTime = 0;
     this.sound.playDoorOpen();
   }
 
@@ -371,6 +385,8 @@ export class GameEngine {
     this.exitTriggered = false;
     this.hoveredTarget = null;
     this.lastHoveredId = null;
+    this.lastCompassTime = 0;
+    this.lastRaycastTime = 0;
     this.callbacks.onTargetChange(null);
 
     if (!this.isSoftwareGl) {

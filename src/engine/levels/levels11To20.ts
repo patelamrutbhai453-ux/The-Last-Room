@@ -208,16 +208,23 @@ function buildChamberFromBlueprint(
       color: 0x6b3a24,
       roughness: 0.72,
     });
-    for (const z of [-2.4, 0.4, 3.0]) {
+    for (const z of [-2.8, 0.2, 3.2]) {
       for (const side of [-1, 1]) {
-        const cask = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.52, 1.35, 16), barrelMat);
+        const caskX = side * (halfW - 0.78);
+        const cask = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.5, 1.12, 16), barrelMat);
         cask.rotation.z = Math.PI / 2;
-        cask.position.set(side * (halfW - 0.9), 0.72, z);
+        cask.position.set(caskX, 0.62, z);
         root.add(cask);
-        const hoop = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.03, 6, 18), brassMat);
+        const hoop = new THREE.Mesh(new THREE.TorusGeometry(0.53, 0.03, 6, 18), brassMat);
         hoop.rotation.y = Math.PI / 2;
         hoop.position.copy(cask.position);
         root.add(hoop);
+        colliders.push({
+          minX: caskX - 0.58,
+          maxX: caskX + 0.58,
+          minZ: z - 0.54,
+          maxZ: z + 0.54,
+        });
       }
     }
     const chandelier = createChandelier();
@@ -230,18 +237,26 @@ function buildChamberFromBlueprint(
       roughness: 0.85,
     });
     for (const side of [-1, 1]) {
-      const tomb = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.95, 2.3), stoneMat);
-      tomb.position.set(side * (halfW - 1.3), 0.48, -0.5);
+      const tombX = side * (halfW - 1.25);
+      const tomb = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.95, 2.25), stoneMat);
+      tomb.position.set(tombX, 0.48, -0.5);
       root.add(tomb);
       colliders.push({
-        minX: tomb.position.x - 0.7,
-        maxX: tomb.position.x + 0.7,
-        minZ: tomb.position.z - 1.25,
-        maxZ: tomb.position.z + 1.25,
+        minX: tombX - 0.62,
+        maxX: tombX + 0.62,
+        minZ: tomb.position.z - 1.18,
+        maxZ: tomb.position.z + 1.18,
       });
       const crystal = createCrystalCluster(0x3af0d6);
-      crystal.position.set(side * (halfW - 1.2), 1.0, 2.3);
+      const cryX = side * (halfW - 1.1);
+      crystal.position.set(cryX, 0, 2.35);
       root.add(crystal);
+      colliders.push({
+        minX: cryX - 0.42,
+        maxX: cryX + 0.42,
+        minZ: 2.35 - 0.42,
+        maxZ: 2.35 + 0.42,
+      });
     }
     const ring = new THREE.Mesh(
       new THREE.TorusGeometry(1.85, 0.14, 12, 32),
@@ -287,22 +302,36 @@ function buildChamberFromBlueprint(
       flask.position.set(side * (halfW - 0.75), 1.35, -2.5 + idx * 1.5);
       root.add(flask);
     }
-    const benchL = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.05, 6.2), darkPillarMat);
-    benchL.position.set(-halfW + 0.6, 0.52, -0.3);
+    const benchW = 0.72;
+    const benchLen = 6.0;
+    const benchL = new THREE.Mesh(new THREE.BoxGeometry(benchW, 1.05, benchLen), darkPillarMat);
+    benchL.position.set(-halfW + 0.42, 0.52, -0.3);
     root.add(benchL);
-    const benchR = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.05, 6.2), darkPillarMat);
-    benchR.position.set(halfW - 0.6, 0.52, -0.3);
+    colliders.push({
+      minX: benchL.position.x - benchW / 2 - 0.04,
+      maxX: benchL.position.x + benchW / 2 + 0.04,
+      minZ: benchL.position.z - benchLen / 2 - 0.04,
+      maxZ: benchL.position.z + benchLen / 2 + 0.04,
+    });
+    const benchR = new THREE.Mesh(new THREE.BoxGeometry(benchW, 1.05, benchLen), darkPillarMat);
+    benchR.position.set(halfW - 0.42, 0.52, -0.3);
     root.add(benchR);
+    colliders.push({
+      minX: benchR.position.x - benchW / 2 - 0.04,
+      maxX: benchR.position.x + benchW / 2 + 0.04,
+      minZ: benchR.position.z - benchLen / 2 - 0.04,
+      maxZ: benchR.position.z + benchLen / 2 + 0.04,
+    });
   } else if (bp.theme === 'catacombs') {
     const basin = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.1, 1.25, 0.75, 16),
+      new THREE.CylinderGeometry(0.95, 1.08, 0.75, 16),
       new THREE.MeshStandardMaterial({ color: 0x1d3847, roughness: 0.45, metalness: 0.35 }),
     );
     basin.position.set(0, 0.38, -0.8);
     root.add(basin);
-    colliders.push({ minX: -1.35, maxX: 1.35, minZ: -2.15, maxZ: 0.55 });
+    colliders.push({ minX: -1.08, maxX: 1.08, minZ: -1.88, maxZ: 0.28 });
     const crystal = createCrystalCluster(0x5fffe0);
-    crystal.position.set(0, 0.9, -0.8);
+    crystal.position.set(0, 0.72, -0.8);
     root.add(crystal);
     animatedMeshes.push({ mesh: crystal, speed: 0.8, axis: 'y' });
   } else if (bp.theme === 'storm_belfry') {
@@ -338,10 +367,16 @@ function buildChamberFromBlueprint(
       }
     }
     const beamMat = new THREE.MeshBasicMaterial({ color: 0xe879f9 });
-    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 5.2, 8), beamMat);
+    const beamSpan = w - 0.55;
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, beamSpan, 8), beamMat);
     beam.rotation.z = Math.PI / 2;
-    beam.position.set(0, 1.6, -1.2);
+    beam.position.set(0, 2.25, -1.2);
     root.add(beam);
+    for (const side of [-1, 1]) {
+      const emitter = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.24), brassMat);
+      emitter.position.set(side * (beamSpan / 2), 2.25, -1.2);
+      root.add(emitter);
+    }
   } else if (bp.theme === 'astral_sanctum' || bp.theme === 'midnight_throne') {
     const ringColors =
       bp.theme === 'midnight_throne' ? [0xf3cf85, 0xc084fc, 0x66ecff] : [0xd4a259, 0x818cf8, 0x38bdf8];
@@ -379,12 +414,19 @@ function buildChamberFromBlueprint(
     }
   } else if (bp.theme === 'shadow_vault') {
     for (const side of [-1, 1]) {
-      const chest = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.72, 0.68), darkPillarMat);
-      chest.position.set(side * (halfW - 1.05), 0.36, -0.4);
+      const chestX = side * (halfW - 0.85);
+      const chest = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.72, 0.68), darkPillarMat);
+      chest.position.set(chestX, 0.36, -0.35);
       root.add(chest);
-      const trim = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.08, 0.7), brassMat);
-      trim.position.set(chest.position.x, 0.68, chest.position.z);
+      const trim = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.08, 0.7), brassMat);
+      trim.position.set(chestX, 0.68, -0.35);
       root.add(trim);
+      colliders.push({
+        minX: chestX - 0.52,
+        maxX: chestX + 0.52,
+        minZ: -0.35 - 0.38,
+        maxZ: -0.35 + 0.38,
+      });
     }
   }
 
@@ -428,10 +470,12 @@ function buildChamberFromBlueprint(
   exitMist.position.set(0, 1.625, -halfL - 0.25);
   root.add(exitMist);
 
-  // Interactive Puzzle Console right beside/before the exit door
+  // Interactive Puzzle Console positioned cleanly beside the right jamb so the exit doorway stays unobstructed
+  const consoleX = Math.min(halfW - 1.05, doorW / 2 + 0.68);
+  const consoleZ = -halfL + 1.05;
   const consoleGroup = new THREE.Group();
-  consoleGroup.position.set(0, 0, -halfL + 1.15);
-  const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.42, 1.12, 14), darkPillarMat);
+  consoleGroup.position.set(consoleX, 0, consoleZ);
+  const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.38, 1.12, 14), darkPillarMat);
   pedestal.position.y = 0.56;
   consoleGroup.add(pedestal);
   const dialPlate = new THREE.Mesh(
@@ -447,6 +491,13 @@ function buildChamberFromBlueprint(
   dialPlate.position.set(0, 1.18, 0);
   dialPlate.rotation.x = 0.25;
   consoleGroup.add(dialPlate);
+
+  colliders.push({
+    minX: consoleX - 0.42,
+    maxX: consoleX + 0.42,
+    minZ: consoleZ - 0.42,
+    maxZ: consoleZ + 0.42,
+  });
 
   tagInteractable(
     consoleGroup,
@@ -485,6 +536,15 @@ function buildChamberFromBlueprint(
     pickupGroup.add(artifact);
     animatedMeshes.push({ mesh: artifact, speed: 1.4, axis: 'y' });
 
+    const pickupCollider: ColliderBox = {
+      minX: bp.pickup.pos[0] - 0.38,
+      maxX: bp.pickup.pos[0] + 0.38,
+      minZ: bp.pickup.pos[2] - 0.38,
+      maxZ: bp.pickup.pos[2] + 0.38,
+    };
+    colliders.push(pickupCollider);
+    pickupGroup.userData.colliderRef = pickupCollider;
+
     tagInteractable(
       pickupGroup,
       {
@@ -500,7 +560,7 @@ function buildChamberFromBlueprint(
     root.add(pickupGroup);
   }
 
-  // Clue tablets / plaques placed cleanly around the chamber
+  // Clue tablets / plaques placed cleanly around the chamber with solid colliders
   for (const c of bp.clues) {
     const clueGroup = new THREE.Group();
     clueGroup.position.set(...c.pos);
@@ -520,6 +580,13 @@ function buildChamberFromBlueprint(
     );
     plaque.position.y = 1.08;
     clueGroup.add(plaque);
+
+    colliders.push({
+      minX: c.pos[0] - 0.38,
+      maxX: c.pos[0] + 0.38,
+      minZ: c.pos[2] - 0.28,
+      maxZ: c.pos[2] + 0.28,
+    });
 
     tagInteractable(
       clueGroup,
@@ -546,7 +613,16 @@ function buildChamberFromBlueprint(
   let doorOpen = ctx.alreadySolved;
   let doorSlide = doorOpen ? 1 : 0;
 
-  if (doorOpen) {
+  // Solid closed-door collider removed dynamically when the exit opens
+  const doorCollider: ColliderBox = {
+    minX: -doorW / 2 - 0.1,
+    maxX: doorW / 2 + 0.1,
+    minZ: -halfL - 0.2,
+    maxZ: -halfL + 0.42,
+  };
+  if (!doorOpen) {
+    colliders.push(doorCollider);
+  } else {
     leftLeaf.position.x = -doorW / 4 - 1.18;
     rightLeaf.position.x = doorW / 4 + 1.18;
   }
@@ -557,10 +633,10 @@ function buildChamberFromBlueprint(
     spawnPosition: new THREE.Vector3(0, 1.65, halfL - 1.65),
     spawnYaw: 0,
     bounds: {
-      minX: -halfW + 0.65,
-      maxX: halfW - 0.65,
-      minZ: -halfL + 0.45,
-      maxZ: halfL - 0.65,
+      minX: -halfW + 0.72,
+      maxX: halfW - 0.72,
+      minZ: -halfL + 0.32,
+      maxZ: halfL - 0.72,
     },
     colliders,
     interactables,
@@ -571,8 +647,12 @@ function buildChamberFromBlueprint(
     isDoorOpen: () => doorOpen,
     openExitDoor: () => {
       doorOpen = true;
+      const dIdx = colliders.indexOf(doorCollider);
+      if (dIdx !== -1) {
+        colliders.splice(dIdx, 1);
+      }
     },
-    exitTriggerZone: { x: 0, z: -halfL + 0.9, radius: 1.55 },
+    exitTriggerZone: { x: 0, z: -halfL + 0.85, radius: 1.4 },
     update: (dt, elapsed) => {
       if (doorOpen && doorSlide < 1) {
         doorSlide = Math.min(1, doorSlide + dt * 0.9);
@@ -623,7 +703,7 @@ export function buildLevel11(ctx: LevelBuildContext): BuiltLevel {
     pickup: {
       id: 'pickup_l11_cellar_key',
       label: 'Iron Cellar Key',
-      pos: [2.1, 0, 1.8],
+      pos: [1.65, 0, 1.75],
       item: {
         id: 'item_l11_cellar_key',
         name: 'Iron Cellar Key',
@@ -644,7 +724,7 @@ export function buildLevel11(ctx: LevelBuildContext): BuiltLevel {
         id: 'clue_l11_ledger',
         label: 'Sommelier Ledger',
         actionHint: 'Read Vintage Ledger',
-        pos: [-2.1, 0, 1.2],
+        pos: [-1.65, 0, 1.65],
         clue: {
           id: 'clue_l11_ledger_entry',
           title: 'Sommelier Reserve Ledger',
@@ -657,7 +737,7 @@ export function buildLevel11(ctx: LevelBuildContext): BuiltLevel {
         id: 'clue_l11_cask',
         label: 'Chalk-Marked Oak Cask',
         actionHint: 'Inspect Cask Chalk Marks',
-        pos: [-2.1, 0, -2.5],
+        pos: [-1.65, 0, -1.25],
         clue: {
           id: 'clue_l11_cask_entry',
           title: 'Chalk-Marked Reserve Cask',
@@ -699,7 +779,7 @@ export function buildLevel12(ctx: LevelBuildContext): BuiltLevel {
     pickup: {
       id: 'pickup_l12_crypt_sigil',
       label: 'Obsidian Crypt Sigil',
-      pos: [-2.1, 0, 2.5],
+      pos: [-1.7, 0, 2.75],
       item: {
         id: 'item_l12_crypt_sigil',
         name: 'Obsidian Crypt Sigil',
@@ -720,7 +800,7 @@ export function buildLevel12(ctx: LevelBuildContext): BuiltLevel {
         id: 'clue_l12_epitaph',
         label: 'Warden Epitaph Tablet',
         actionHint: 'Read Crypt Epitaph',
-        pos: [2.1, 0, 1.6],
+        pos: [1.7, 0, 1.7],
         clue: {
           id: 'clue_l12_epitaph_entry',
           title: 'Epitaph of the First Warden',
@@ -825,7 +905,7 @@ export function buildLevel14(ctx: LevelBuildContext): BuiltLevel {
     pickup: {
       id: 'pickup_l14_amber_phial',
       label: 'Amber Reagent Phial',
-      pos: [-2.0, 0, 2.0],
+      pos: [-1.85, 0, 2.0],
       item: {
         id: 'item_l14_amber_phial',
         name: 'Amber Reagent Phial',
@@ -846,7 +926,7 @@ export function buildLevel14(ctx: LevelBuildContext): BuiltLevel {
         id: 'clue_l14_formula',
         label: 'Apothecary Formula Scroll',
         actionHint: 'Read Formula Scroll',
-        pos: [2.0, 0, -1.4],
+        pos: [1.85, 0, -1.2],
         clue: {
           id: 'clue_l14_formula_entry',
           title: 'Volatile Elixir Ratios',
@@ -1153,7 +1233,7 @@ export function buildLevel19(ctx: LevelBuildContext): BuiltLevel {
     pickup: {
       id: 'pickup_l19_master_cipher',
       label: 'Master Cipher Key',
-      pos: [-1.9, 0, 2.5],
+      pos: [-1.65, 0, 2.6],
       item: {
         id: 'item_l19_master_cipher',
         name: 'Master Cipher Key',
@@ -1174,7 +1254,7 @@ export function buildLevel19(ctx: LevelBuildContext): BuiltLevel {
         id: 'clue_l19_left_plaque',
         label: 'Left Brazier Plaque',
         actionHint: 'Read Left Cipher Plaque',
-        pos: [-1.9, 0, -2.0],
+        pos: [-1.65, 0, -2.1],
         clue: {
           id: 'clue_l19_left_entry',
           title: 'Shadow Vault Prefix',
@@ -1187,7 +1267,7 @@ export function buildLevel19(ctx: LevelBuildContext): BuiltLevel {
         id: 'clue_l19_right_ledger',
         label: 'Right Treasury Ledger',
         actionHint: 'Read Treasury Ledger',
-        pos: [1.9, 0, -2.0],
+        pos: [1.65, 0, -2.1],
         clue: {
           id: 'clue_l19_right_entry',
           title: 'Shadow Vault Suffix',
