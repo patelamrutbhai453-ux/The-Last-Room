@@ -76,6 +76,9 @@ android {
 secrets {
   propertiesFileName = ".env"
   defaultPropertiesFileName = ".env.example"
+  ignoreList.add("RAZORPAY_.*")
+  ignoreList.add("PAYMENT_.*")
+  ignoreList.add("VITE_.*")
 }
 
 // Some unused dependencies are commented out below instead of being removed.
