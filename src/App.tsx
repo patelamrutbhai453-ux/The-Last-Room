@@ -14,6 +14,7 @@ import {
   ReferenceGalleryModal,
   SettingsModal,
 } from './components/Modals';
+import { OpeningSplash } from './components/OpeningSplash';
 import { PaymentCheckoutModal } from './components/PaymentCheckoutModal';
 import { PuzzleModal } from './components/PuzzleModal';
 import { QuickStartModal } from './components/QuickStartModal';
@@ -129,6 +130,7 @@ export default function App() {
   const [recentCompletion, setRecentCompletion] = useState<RecentCompletionSummary | null>(null);
   const [currency, setCurrency] = useState<CurrencyCode>('INR');
   const [pendingOrder, setPendingOrder] = useState<CheckoutOrder | null>(null);
+  const [showOpening, setShowOpening] = useState(true);
 
   // Refs synced with latest React state so Three.js callbacks never go stale
   const saveRef = useRef<SaveData>(saveData ?? createFreshSave(1));
@@ -881,6 +883,14 @@ export default function App() {
           onOpenSettings={() => handleOpenInGameModal('settings')}
           onOpenCredits={() => handleOpenInGameModal('credits')}
           onSelectLevel={handleSelectLevel}
+        />
+      )}
+
+      {/* Smooth Cinematic Opening Logo Animation (plays once on initial launch) */}
+      {showOpening && (
+        <OpeningSplash
+          onUserInteract={() => soundRef.current?.unlock()}
+          onFinish={() => setShowOpening(false)}
         />
       )}
 

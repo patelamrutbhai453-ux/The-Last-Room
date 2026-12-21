@@ -51,3 +51,180 @@
 .mansion-scroll::-webkit-scrollbar-thumb:hover {
   background: rgba(212, 162, 89, 0.6);
 }
+
+/* Smooth GPU-composited Opening Animation (transform & opacity only) */
+@keyframes tlrAuraFade {
+  0% {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  45% {
+    opacity: 0.9;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+}
+
+@keyframes tlrRingEnter {
+  0% {
+    opacity: 0;
+    transform: scale(0.8) rotate(-24deg);
+  }
+  100% {
+    opacity: 0.55;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes tlrRingSlowSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes tlrEmblemEnter {
+  0% {
+    opacity: 0;
+    transform: scale(0.84) translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes tlrEmblemFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes tlrDividerExpand {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes tlrRiseIn {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tlrTitleShimmer {
+  0% {
+    transform: translateX(-130%) skewX(-18deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.55;
+  }
+  80% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateX(130%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes tlrFilamentFill {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.tlr-intro-aura {
+  animation: tlrAuraFade 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.tlr-intro-ring {
+  animation: tlrRingEnter 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+  will-change: transform, opacity;
+}
+
+.tlr-intro-ring-spin {
+  animation: tlrRingSlowSpin 28s linear infinite;
+  will-change: transform;
+}
+
+.tlr-intro-emblem {
+  animation: tlrEmblemEnter 1.15s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+  will-change: transform, opacity;
+}
+
+.tlr-intro-emblem-idle {
+  animation: tlrEmblemFloat 3.6s ease-in-out 1.25s infinite;
+  will-change: transform;
+}
+
+.tlr-intro-divider {
+  animation: tlrDividerExpand 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.7s both;
+  will-change: transform, opacity;
+}
+
+.tlr-intro-title {
+  animation: tlrRiseIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.72s both;
+  will-change: transform, opacity;
+}
+
+.tlr-intro-shimmer {
+  animation: tlrTitleShimmer 1.35s cubic-bezier(0.22, 1, 0.36, 1) 1.35s both;
+  will-change: transform, opacity;
+}
+
+.tlr-intro-subtitle {
+  animation: tlrRiseIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 1.08s both;
+  will-change: transform, opacity;
+}
+
+.tlr-intro-bar {
+  animation: tlrFilamentFill 2.3s cubic-bezier(0.25, 0.1, 0.25, 1) 0.25s both;
+  transform-origin: left center;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tlr-intro-aura,
+  .tlr-intro-ring,
+  .tlr-intro-ring-spin,
+  .tlr-intro-emblem,
+  .tlr-intro-emblem-idle,
+  .tlr-intro-divider,
+  .tlr-intro-title,
+  .tlr-intro-shimmer,
+  .tlr-intro-subtitle,
+  .tlr-intro-bar {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .tlr-intro-shimmer {
+    display: none;
+  }
+}
+

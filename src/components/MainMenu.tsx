@@ -239,9 +239,18 @@ export const MainMenu: React.FC<MainMenuProps> = ({
       <div className="my-auto grid grid-cols-1 items-start gap-6 py-4 sm:grid-cols-12 sm:gap-6 lg:gap-10 lg:py-5">
         <div className="space-y-4 sm:col-span-5 sm:pt-4 lg:space-y-5">
           <div className="space-y-2 lg:space-y-3">
-            <p className="text-[11px] font-medium tracking-[0.2em] text-[#d4a259] lg:text-xs">
-              BEFORE MIDNIGHT STRIKES
-            </p>
+            <div className="flex items-center gap-3">
+              <img
+                src="./assets/aistudio/the_last_room_logo.png"
+                alt="THE LAST ROOM logo"
+                referrerPolicy="no-referrer"
+                draggable={false}
+                className="h-12 w-12 shrink-0 object-contain drop-shadow-[0_4px_14px_rgba(212,162,89,0.35)] sm:h-14 sm:w-14"
+              />
+              <p className="text-[11px] font-medium tracking-[0.2em] text-[#d4a259] lg:text-xs">
+                BEFORE MIDNIGHT STRIKES
+              </p>
+            </div>
             <h1
               className="font-display text-3xl font-bold tracking-wide text-[#f5efe2] sm:text-3xl md:text-4xl lg:text-6xl"
               style={{ textWrap: 'balance' }}
